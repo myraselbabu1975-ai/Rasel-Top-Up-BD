@@ -1,0 +1,26 @@
+RASEL TOP-UP BD — UPDATED PACKAGE TEST REPORT
+=============================================
+এই সংস্করণে যুক্ত/পরিবর্তিত:
+- Customer PWA install prompt ও customer manifest link সরানো হয়েছে।
+- Android WebView app source project যোগ করা হয়েছে; APK এখানে build করা হয়নি।
+
+যা এখনও বাস্তবে যাচাই করা হয়নি:
+- আপনার Supabase project-এ নতুন migration চালানো।
+- request_topup RPC-তে migration-এর automatic guard patch সফল হয়েছে কি না (Supabase-এ migration না চালানো পর্যন্ত জানা যাবে না)।
+- Live Android APK build/sign/install ও real device testing।
+- Netlify deployment এবং production URL-এর সঙ্গে Android app সংযোগ।
+
+
+
+নতুন SMS অটো-সিঙ্ক source update (2026-12-09):
+- Customer order form-এ পাঠানো টাকার পরিমাণ লেখার field যোগ করা হয়েছে; এটি নির্বাচিত package price-এর সমান না হলে order submit হবে না।
+- Admin panel-এ AndroidSmsBridge queue থেকে শনাক্ত SMS payment received_payments-এ sync করার code যোগ হয়েছে।
+- আলাদা android-admin-sms-app source project ও GitHub Actions APK build workflow যোগ হয়েছে।
+- Customer Android app-এ SMS permission যোগ করা হয়নি।
+
+এখনও যাচাই বাকি:
+- Android APK বাস্তবে build/install ও SMS permission test।
+- আপনার bKash/Nagad-এর প্রকৃত SMS format অনুযায়ী parser validation।
+- Admin URL ও Netlify production deployment check।
+- Supabase-এ verify_payment switch, received_payments insert এবং real order matching পরীক্ষা।
+- Admin SMS app খোলা/লগইন থাকা অবস্থায় queue থেকে Supabase sync হয়; app বন্ধ থাকলে SMS local queue-তে থাকে এবং app পুনরায় খুলে admin login করলে sync হবে।

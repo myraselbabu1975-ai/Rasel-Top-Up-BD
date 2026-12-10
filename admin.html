@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Rasel Top-Up BD | এডমিন</title>
+<meta name="theme-color" content="#e11d48">
+<link rel="icon" type="image/png" href="/admin-icon-192.png">
+<link rel="apple-touch-icon" href="/admin-apple-touch-icon.png">
+<style>
+:root{--bg:#eef6fd;--card:#fff;--tx:#1c1e2b;--mu:#6b7080;--ac:#e11d48;--bl:#29a9ef;--bd:#dfe6f0;--ok:#1a9d55;--wa:#d98a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1722;--card:#1a2433;--tx:#eceef6;--mu:#9aa0b4;--bd:#2a3649;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1722;--card:#1a2433;--tx:#eceef6;--mu:#9aa0b4;--bd:#2a3649;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.5;padding-bottom:30px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bl);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bl);color:#fff;z-index:9}
+.w{max-width:760px;margin:0 auto;padding:12px 14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:700;font-size:16px}
+.btn{border:0;background:var(--ac);color:#fff;padding:9px 14px;border-radius:10px;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn[disabled]{opacity:.6}
+.btn.o{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.btn.wh{background:#fff;color:var(--bl);border-radius:99px;font-weight:600}
+.btn.s{padding:4px 10px;font-size:13px;border-radius:8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-size:14px;margin:10px 0 4px;font-weight:600}
+input,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:10px}.stats b{font-size:20px;display:block}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0}
+.lo{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-bottom:1px solid var(--bd);padding:8px 0;gap:8px;flex-wrap:wrap}
+.st{font-size:12px;padding:2px 8px;border-radius:99px;color:#fff;background:var(--wa)}
+.st.Complete{background:var(--ok)}.st.Cancelled{background:#999}
+.acts{display:flex;gap:6px;align-items:center}
+.pbar{position:sticky;top:6px;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:14px;padding:12px 16px;margin:10px 0;font-size:20px;font-weight:800;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.pbar.z{background:var(--ok)}.pbar.p{background:var(--ac)}.pbar small{font-size:13px;font-weight:600;opacity:.95}
+.pbar b{font-size:30px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.err{color:var(--ac);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="w"><div class="top"><div class="logo">🛠️ Rasel Top-Up BD এডমিন</div><div style="display:flex;gap:6px"><button class="btn wh" id="lo" style="display:none" onclick="out()">লগআউট</button></div></div></header>
+
+<main class="w">
+<div class="card err" id="cfg" style="display:none">⚠️ admin.html এর উপরের দিকে SUPABASE_URL ও SUPABASE_KEY বসানো হয়নি।</div>
+
+<div class="card" id="login">
+<h2>এডমিন লগইন</h2>
+<label>ইমেইল</label><input id="e" type="email" autocomplete="email">
+<label>পাসওয়ার্ড</label><input id="p" type="password" autocomplete="current-password">
+<p class="err" id="le"></p>
+<button class="btn" id="lb" style="width:100%" onclick="login()">লগইন</button>
+</div>
+
+<div id="dash" style="display:none">
+<div class="pbar z" id="pbar" onclick="setF('Pending');document.getElementById('list').scrollIntoView({behavior:'smooth'})"><span>⏳ পেন্ডিং অর্ডার: <b id="pn">0</b></span><small id="rt">⚪ সংযোগ হচ্ছে…</small></div>
+<details class="card" id="setupc"><summary style="font-weight:700;font-size:17px;cursor:pointer">🧰 সেটআপ কোড (একবার করতে হবে)</summary>
+<p style="font-size:13px;color:var(--mu)">কোনো কার্ড "সেটআপ হয়নি" দেখালে বা চালু/বন্ধ বাটন কাজ না করলে: নিচের বাটনে কোড কপি করুন → "Supabase SQL Editor খুলুন" চাপুন → কোড পেস্ট করে <b>Run</b> চাপুন। প্রথমে ১ নম্বর, তারপর ২ ও ৩।</p>
+<div class="ctl"><button class="btn o s" onclick="copySql('s1')">📋 ১) সাইট বন্ধ/অফার সুইচ</button><button class="btn o s" onclick="copySql('s4')">📋 ২) প্যাকেজ ম্যানেজ</button><button class="btn o s" onclick="copySql('s3')">📋 ৩) TrxID ও পেমেন্ট যাচাই</button></div>
+<a class="btn s" style="display:inline-block;margin-top:8px;text-decoration:none" href="https://supabase.com/dashboard/project/pkhmtfbdznnkajzeerhd/sql/new" target="_blank" rel="noopener">🔗 Supabase SQL Editor খুলুন</a></details>
+<div class="card" id="sc"><h2>🌐 সাইট চালু / বন্ধ</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>অবস্থা: <b id="sst">…</b></span><button class="btn" id="sbtn" onclick="toggleSite()">…</button></div>
+<label>বন্ধ থাকলে কাস্টমারকে যে বার্তা দেখাবে (ঐচ্ছিক)</label><input id="smsg" maxlength="150" placeholder="যেমন: রাত ১২টা থেকে সকাল ৮টা পর্যন্ত বন্ধ">
+<small style="color:var(--mu)">সাইট ২৪ ঘণ্টা চালু থাকে। বন্ধ করলে কাস্টমার অর্ডার ও Add Money করতে পারবে না; আবার চালু করলে সঙ্গে সঙ্গে ঠিক হয়ে যাবে।</small></div>
+<div class="card" id="vc"><h2>✅ পেমেন্ট অটো-যাচাই</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>অবস্থা: <b id="vst">…</b></span><button class="btn" id="vbtn" onclick="toggleVerify()">…</button></div>
+<small style="color:var(--mu)">চালু থাকলে: যে TrxID-তে আপনার বিকাশ/নগদে টাকা আসেনি (বা পরিমাণ কম), সেই TrxID দিয়ে অর্ডার হবে না। বন্ধ থাকলেও "একই TrxID দুইবার চলবে না" নিয়ম সবসময় কাজ করে। Admin SMS Android অ্যাপ থেকে শনাক্ত করা পেমেন্ট SMS এখানে নিজে থেকে যোগ হবে; অ্যাপের SMS অনুমতি চালু রাখুন।</small>
+<label>টাকা আসার তালিকায় ম্যানুয়ালি যোগ করুন (SMS না এলে)</label>
+<div class="ctl"><select id="rpm"><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option></select><input id="rpt" placeholder="TrxID" autocapitalize="characters"><input id="rpa" inputmode="decimal" placeholder="টাকা"><button class="btn o s" onclick="addPay()">যোগ করুন</button></div></div>
+<div class="card" id="fc"><h2>🔥 শুক্রবার স্পেশাল অফার</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>অবস্থা: <b id="fst">…</b></span></div>
+<div class="ctl"><button class="btn o s" id="fm_auto" onclick="setFri('auto')">📅 অটো (শুক্রবার, নির্দিষ্ট সময়)</button><button class="btn o s" id="fm_on" onclick="setFri('on')">🟢 সবসময় চালু</button><button class="btn o s" id="fm_off" onclick="setFri('off')">⚪ বন্ধ</button></div>
+<label>অটো মোডে অফারের সময় (ঢাকার সময়, ২৪ ঘণ্টার ঘড়ি — শুরু ও শেষ ঘণ্টা)</label><div class="ctl"><input id="fs" inputmode="numeric" placeholder="শুরু (যেমন 10)" style="flex:1 1 90px"><input id="fe" inputmode="numeric" placeholder="শেষ (যেমন 12)" style="flex:1 1 90px"></div>
+<label>অফারের ব্যানার বার্তা (ঐচ্ছিক)</label><input id="frim" maxlength="150" placeholder="যেমন: 🔥 শুক্রবার স্পেশাল! আজ সব ডায়মন্ডে বাড়তি অফার">
+<button class="btn o s" style="margin-top:6px" onclick="setFri(friMode)">💾 বার্তা সেভ</button>
+<small style="display:block;color:var(--mu);margin-top:6px">অফারের প্যাকেজ যোগ করতে নিচের "📦 প্যাকেজ ও দাম ম্যানেজ" থেকে ক্যাটাগরি <b>শুক্রবার স্পেশাল অফার (fri)</b> বেছে প্যাকেজ যোগ করুন। অটো মোডে শুধু শুক্রবার নির্ধারিত সময়ে (ডিফল্ট সকাল ১০টা থেকে দুপুর ১২টা, বাংলাদেশ সময়) অফার দেখাবে; বাকি সময় লুকানো থাকবে। সময় বদলাতে শুরু/শেষ ঘণ্টা লিখে 💾 সেভ চাপুন। অফারে কোনো প্যাকেজ না থাকলে কিছু দেখাবে না।</small></div>
+<details class="card" id="pkcard"><summary style="font-weight:700;font-size:17px;cursor:pointer">📦 প্যাকেজ ও দাম ম্যানেজ (যোগ / দাম বদল / মুছুন)</summary>
+<label>ক্যাটাগরি</label><select id="pkc" onchange="pkCat=this.value;paintPk()"></select>
+<div id="nc" style="display:none"><label>নতুন ক্যাটাগরির কোড (ইংরেজি ছোট হাতের, যেমন: sp)</label><input id="nck" maxlength="12"><label>ক্যাটাগরির নাম</label><input id="ncn" maxlength="40"></div>
+<div id="pkl" style="margin:8px 0"></div>
+<label>নতুন প্যাকেজ যোগ করুন</label>
+<div class="ctl"><input id="pkn" placeholder="প্যাকেজের নাম (যেমন: 100 Diamond)" style="flex:2 1 160px"><input id="pkp" inputmode="decimal" placeholder="দাম (TK)" style="flex:1 1 90px"><button class="btn s" onclick="addPk()">➕ যোগ করুন</button></div>
+<small style="color:var(--mu)">দাম বদলালে বা মুছলে কাস্টমার পেজে ৩০ সেকেন্ডের মধ্যে (বা রিফ্রেশ দিলেই) আপডেট হয়। আগের অর্ডারের দাম বদলায় না। কোনো ক্যাটাগরির সব প্যাকেজ মুছলে সেই ক্যাটাগরি কাস্টমার পেজ থেকে সরে যায়। নতুন ক্যাটাগরির ছবি না থাকলে ডিফল্ট 💎 আইকন দেখায়।</small></details>
+<div class="card" id="mc"><h2>💬 কাস্টমারকে ইনবক্স মেসেজ</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>প্রাপক: <b id="tolab">সবাই (ব্রডকাস্ট)</b></span><button class="btn o s" onclick="setTo(null,'সবাই (ব্রডকাস্ট)')">সবাইকে</button></div>
+<label>বিষয় (ঐচ্ছিক)</label><input id="mt" maxlength="80">
+<label>বার্তা</label><textarea id="mb" rows="3" maxlength="500" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"></textarea>
+<button class="btn" id="mbtn" style="width:100%;margin-top:10px" onclick="sendMsg()">পাঠান</button>
+<small style="color:var(--mu)">কোনো অর্ডারের পাশের 💬 চাপলে শুধু ওই কাস্টমারকে যাবে।</small></div>
+<div id="nb" onclick="ackAlarm()" style="display:none;background:#e11d48;color:#fff;border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:700;cursor:pointer"></div>
+<div class="ctl"><button class="btn o s" id="snd" onclick="testSound()">🔕 সাউন্ড চালু করুন</button><button class="btn o s" id="ntf" onclick="enableNotif()">🔔 নোটিফিকেশন চালু করুন</button><button class="btn o s" id="wl" onclick="toggleWake()">📱 স্ক্রিন জাগিয়ে রাখুন</button><button class="btn o s" id="pushb" onclick="enablePush()">📡 ব্যাকগ্রাউন্ড অ্যালার্ট চালু করুন</button></div><small id="snd2" style="color:var(--mu)"></small>
+<div class="card">
+<div class="stats"><div><b id="n1">0</b>মোট</div><div><b id="n2">0</b>পেন্ডিং</div><div><b id="n3">0</b>কমপ্লিট</div></div>
+<div class="notice" style="margin:10px 0;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa">💎 ম্যানুয়াল ডেলিভারি: আগে পেমেন্ট নিজে যাচাই করুন, তারপর UID কপি করে আপনার টপ-আপ প্যানেলে ডায়মন্ড পাঠান। সফল ডেলিভারির পরেই “💎 পাঠানো হয়েছে” চাপুন।</div>
+<label>সার্চ (নাম / UID / ফোন / TrxID)</label><input id="q" oninput="render()">
+<div class="tabs" id="flt"></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><small style="color:var(--mu)" id="upd"></small><button class="btn o s" onclick="load()">🔄 রিফ্রেশ</button></div>
+<div id="list"></div>
+</div>
+</div>
+</main>
+<script>
+var SQLS={s1:"-- Rasel Top-Up BD — সাইট চালু/বন্ধ সুইচ (একবারই চালাতে হবে)\n-- Supabase Dashboard > SQL Editor > New query > পুরোটা পেস্ট করে Run\n\ncreate table if not exists public.site_settings (\n  key        text primary key,\n  value      text not null default '',\n  updated_at timestamptz not null default now()\n);\n\ninsert into public.site_settings (key, value) values\n  ('site_open', 'true'),\n  ('closed_msg', '')\non conflict (key) do nothing;\n\nalter table public.site_settings enable row level security;\n\n-- সবাই (কাস্টমার সহ) অবস্থা পড়তে পারবে\ndrop policy if exists \"site_settings read\" on public.site_settings;\ncreate policy \"site_settings read\" on public.site_settings\n  for select to anon, authenticated using (true);\n\n-- শুধু অ্যাডমিন (profiles.is_admin = true) পরিবর্তন করতে পারবে\ndrop policy if exists \"site_settings admin write\" on public.site_settings;\ncreate policy \"site_settings admin write\" on public.site_settings\n  for all to authenticated\n  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin))\n  with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin));\n\ngrant select on public.site_settings to anon, authenticated;\ngrant insert, update on public.site_settings to authenticated;\n\n-- সার্ভার-সাইড সুরক্ষা: সাইট বন্ধ থাকলে কেউ ডাইরেক্ট API দিয়েও নতুন অর্ডার দিতে পারবে না\ncreate or replace function public.block_orders_when_closed()\nreturns trigger language plpgsql security definer set search_path = public as $$\nbegin\n  if exists (select 1 from public.site_settings where key = 'site_open' and value = 'false') then\n    raise exception 'সাইট এখন সাময়িকভাবে বন্ধ আছে। একটু পরে চেষ্টা করুন।';\n  end if;\n  return new;\nend $$;\n\ndrop trigger if exists trg_block_orders_when_closed on public.orders;\ncreate trigger trg_block_orders_when_closed\n  before insert on public.orders\n  for each row execute function public.block_orders_when_closed();\n",s3:"-- Rasel Top-Up BD — একই TrxID দুইবার বন্ধ + টাকা না এলে অর্ডার বন্ধ\n-- আগে SQL-1-site-toggle.sql চালানো থাকতে হবে। তারপর এটা Supabase > SQL Editor-এ চালান।\n\n-- ১) টাকা আসার তালিকা (SMS ফরওয়ার্ড বা অ্যাডমিনের ম্যানুয়াল এন্ট্রি থেকে ভরে)\ncreate table if not exists public.received_payments (\n  trx_id     text primary key,\n  method     text not null check (method in ('bkash','nagad')),\n  amount     numeric not null,\n  source     text not null default 'sms',\n  raw        text,\n  used       boolean not null default false,\n  used_at    timestamptz,\n  created_at timestamptz not null default now()\n);\nalter table public.received_payments enable row level security;\ndrop policy if exists \"received_payments admin all\" on public.received_payments;\ncreate policy \"received_payments admin all\" on public.received_payments\n  for all to authenticated\n  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin))\n  with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin));\ngrant select, insert, update, delete on public.received_payments to authenticated;\n\n-- অটো-যাচাইয়ের সুইচ (ডিফল্ট বন্ধ; অ্যাডমিন প্যানেল থেকে চালু করবেন)\ninsert into public.site_settings (key, value) values ('verify_payment', 'false')\non conflict (key) do nothing;\n\ncreate index if not exists orders_trx_norm_idx on public.orders (upper(btrim(trx_id)));\n\n-- ২) প্রতিটি নতুন অর্ডারে: TrxID আগে ব্যবহার হয়েছে কি, আর (সুইচ চালু থাকলে) টাকা এসেছে কি\ncreate or replace function public.check_order_payment()\nreturns trigger language plpgsql security definer set search_path = public as $$\ndeclare\n  t text;\n  rp public.received_payments%rowtype;\n  v boolean;\nbegin\n  if new.pay_method = 'balance' or new.trx_id is null or btrim(new.trx_id) = '' then\n    return new;\n  end if;\n\n  t := upper(regexp_replace(new.trx_id, '\\s', '', 'g'));\n  new.trx_id := t;\n  perform pg_advisory_xact_lock(hashtext('trx:' || t));\n\n  if exists (select 1 from public.orders o where upper(btrim(o.trx_id)) = t) then\n    raise exception 'এই TrxID আগেই ব্যবহার করা হয়েছে। একই TrxID দুইবার চলবে না।';\n  end if;\n\n  select (value = 'true') into v from public.site_settings where key = 'verify_payment';\n  if coalesce(v, false) then\n    select * into rp from public.received_payments where trx_id = t for update;\n    if not found then\n      raise exception 'এই TrxID-তে টাকা পাওয়া যায়নি। সঠিক TrxID দিন, অথবা টাকা পাঠানোর ১-২ মিনিট পরে আবার চেষ্টা করুন।';\n    end if;\n    if rp.used then\n      raise exception 'এই TrxID আগেই ব্যবহার করা হয়েছে। একই TrxID দুইবার চলবে না।';\n    end if;\n    if rp.method <> new.pay_method then\n      raise exception 'এই TrxID অন্য পেমেন্ট মাধ্যমের। সঠিক মাধ্যম (বিকাশ/নগদ) বেছে নিন।';\n    end if;\n    if rp.amount < new.price then\n      raise exception 'পাঠানো টাকা (% TK) প্যাকেজের দামের চেয়ে কম।', rp.amount;\n    end if;\n    update public.received_payments set used = true, used_at = now() where trx_id = t;\n  end if;\n\n  return new;\nend $$;\n\ndrop trigger if exists trg_check_order_payment on public.orders;\ncreate trigger trg_check_order_payment\n  before insert on public.orders\n  for each row execute function public.check_order_payment();\n",s4:"-- Rasel Top-Up BD — অ্যাডমিন থেকে প্যাকেজ যোগ / দাম বদল / মুছে ফেলা\n-- Supabase > SQL Editor-এ একবার চালান।\n\n-- ১) নতুন প্যাকেজ যোগ করলে id নিজে নিজে বসার ব্যবস্থা (শুধু দরকার হলে)\ndo $$\ndeclare d text; idn text; dt text;\nbegin\n  select column_default, is_identity, data_type into d, idn, dt\n  from information_schema.columns\n  where table_schema = 'public' and table_name = 'packages' and column_name = 'id';\n  if d is null and idn = 'NO' and dt in ('integer','bigint','smallint') then\n    create sequence if not exists public.packages_id_seq;\n    perform setval('public.packages_id_seq', coalesce((select max(id) from public.packages), 0) + 1, false);\n    alter table public.packages alter column id set default nextval('public.packages_id_seq');\n  end if;\nend $$;\n\n-- ২) নিরাপত্তা: সবাই প্যাকেজ দেখতে পারবে, কিন্তু শুধু অ্যাডমিন বদলাতে পারবে\nalter table public.packages enable row level security;\n\ndrop policy if exists \"packages read all\" on public.packages;\ncreate policy \"packages read all\" on public.packages\n  for select to anon, authenticated using (true);\n\ndrop policy if exists \"packages admin write\" on public.packages;\ncreate policy \"packages admin write\" on public.packages\n  for all to authenticated\n  using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin))\n  with check (exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin));\n\ngrant select on public.packages to anon, authenticated;\ngrant insert, update, delete on public.packages to authenticated;\ngrant usage, select on all sequences in schema public to authenticated;\n"};
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ====== index.html-এর মতো একই দুটো মান বসান ======
+var SUPABASE_URL="https://pkhmtfbdznnkajzeerhd.supabase.co";
+var SUPABASE_KEY="sb_publishable_wmAfkxJgMBc-9utXagedVQ_UaHNZrgZ";
+
+var toUser=null,sb=null,O=[],flt="All",busy=false,timer=null,seen={},first=true,ac=null,blink=null,alarmT=null,alarmEnd=0,wake=null,wantWake=false,ch=null,loadingNow=false,again=false;
+function initAudio(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)()}if(ac.state==="suspended")ac.resume()}catch(e){}}
+function beep(){try{initAudio();if(!ac)return;[0,0.25,0.5].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.value=0.25;o.start(ac.currentTime+d);o.stop(ac.currentTime+d+0.15)})}catch(e){}try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function say2(t){$("snd2").textContent=t}
+// ---- অ্যালার্ম: নতুন অর্ডারে ৩০ সেকেন্ড সাইরেন ----
+function tone(f,d,t,v){try{var o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function siren(){if(!ac)return;var t=ac.currentTime;tone(880,0.25,t,0.35);tone(660,0.25,t+0.3,0.35);tone(880,0.25,t+0.6,0.35)}
+function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function stopAlarm(){clearInterval(alarmT);alarmT=null;vib(0)}
+function startAlarm(){
+  initAudio();stopAlarm();alarmEnd=Date.now()+30000;siren();vib([400,150,400,150,400]);
+  alarmT=setInterval(function(){if(Date.now()>=alarmEnd){stopAlarm();return}initAudio();siren();vib([300,100,300])},1000)}
+function ackAlarm(){stopAlarm();$("nb").style.display="none"}
+function testSound(){initAudio();siren();setTimeout(updateCtl,300);say2("সাউন্ড টেস্ট হয়েছে")}
+// ---- পেন্ডিং সংখ্যা ----
+function updatePending(n){
+  $("pn").textContent=n;$("pbar").className="pbar "+(n?"p":"z");
+  if(!blink)document.title=(n?"("+n+") ":"")+"Rasel Top-Up BD এডমিন";
+  try{if(n&&navigator.setAppBadge)navigator.setAppBadge(n);else if(navigator.clearAppBadge)navigator.clearAppBadge()}catch(e){}}
+// ---- নোটিফিকেশন ----
+async function notify(title,body){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  try{var reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg&&reg.showNotification){await reg.showNotification(title,{body:body,icon:"/admin-icon-192.png",badge:"/admin-icon-192.png",tag:"new-order",renotify:true,vibrate:[300,100,300],requireInteraction:true});return}}catch(e){}
+  try{new Notification(title,{body:body,icon:"/admin-icon-192.png"})}catch(e){}}
+async function enableNotif(){
+  if(!("Notification" in window)){say2("এই ব্রাউজারে নোটিফিকেশন নেই");return}
+  var p=await Notification.requestPermission();
+  say2(p==="granted"?"✅ নোটিফিকেশন চালু":"❌ অনুমতি দেওয়া হয়নি (ফোনের সেটিংসে অনুমতি দিন)");
+  updateCtl();if(p==="granted")notify("টেস্ট","নোটিফিকেশন ঠিকমতো কাজ করছে")}
+// ---- স্ক্রিন জাগিয়ে রাখা ----
+async function getWake(){
+  try{if(!navigator.wakeLock){say2("এই ফোনে স্ক্রিন জাগিয়ে রাখার সুবিধা নেই");return}
+    wake=await navigator.wakeLock.request("screen");wake.addEventListener("release",function(){wake=null;updateCtl()})}catch(e){}
+  updateCtl()}
+async function toggleWake(){
+  if(wake){wantWake=false;try{await wake.release()}catch(e){}wake=null;updateCtl();return}
+  wantWake=true;await getWake()}
+function updateCtl(){
+  var on=ac&&ac.state==="running";
+  $("snd").textContent=on?"🔔 সাউন্ড চালু ✔ (টেস্ট)":"🔕 সাউন্ড চালু করুন (চাপুন)";
+  var np="Notification" in window?Notification.permission:"none";
+  $("ntf").textContent=np==="granted"?"🔔 নোটিফিকেশন চালু ✔":"🔔 নোটিফিকেশন চালু করুন";
+  $("wl").textContent=wake?"📱 স্ক্রিন জেগে আছে ✔":"📱 স্ক্রিন জাগিয়ে রাখুন"}
+document.addEventListener("pointerdown",function(){initAudio();setTimeout(updateCtl,300)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&$("dash").style.display!=="none"){if(wantWake&&!wake)getWake();if(sb)load()}});
+setInterval(function(){try{updateCtl()}catch(e){}},3000);
+// ---- লাইভ সংযোগ (Supabase Realtime) ----
+function startRT(){
+  stopRT();
+  try{ch=sb.channel("orders-live").on("postgres_changes",{event:"*",schema:"public",table:"orders"},function(){load()}).subscribe(function(st){
+    $("rt").textContent=st==="SUBSCRIBED"?"🟢 লাইভ":"🟡 ১০ সেকেন্ড পরপর চেক"})}catch(e){$("rt").textContent="🟡 ১০ সেকেন্ড পরপর চেক"}}
+function stopRT(){try{if(ch){sb.removeChannel(ch);ch=null}}catch(e){}}
+function setTo(id,label){toUser=id;$("tolab").textContent=label;$("mb").focus();$("mc").scrollIntoView({behavior:"smooth",block:"center"})}
+function msgTo(oid){var o=O.filter(function(x){return x.id==oid})[0];if(!o)return;setTo(o.user_id,((o.profiles&&o.profiles.name)||"কাস্টমার")+" ("+(o.phone||"")+")")}
+async function sendMsg(){
+  if(busy)return;var b=val("mb"),t=val("mt");
+  if(!b){toast("বার্তা লিখুন");return}
+  if(!toUser&&!confirm("সব কাস্টমারকে পাঠাবেন?"))return;
+  busy=true;$("mbtn").disabled=true;
+  try{var r=await sb.rpc("send_message",{p_user:toUser,p_title:t,p_body:b});
+    if(r.error){toast(r.error.message);return}
+    $("mb").value="";$("mt").value="";toast("মেসেজ পাঠানো হয়েছে ✔")}
+  finally{busy=false;$("mbtn").disabled=false}}
+function alertNew(list){
+  var n=list.length,o=list[0];
+  $("nb").innerHTML="🔔 নতুন অর্ডার এসেছে: "+n+" টি<br><small>"+esc(o.item)+" — "+o.price+" TK</small><br><u>অ্যালার্ম বন্ধ করতে চাপুন</u>";
+  $("nb").style.display="block";startAlarm();
+  notify("🔔 নতুন অর্ডার ("+n+")",o.item+" — "+o.price+" TK");
+  clearInterval(blink);var on=false;blink=setInterval(function(){on=!on;document.title=on?"🔔 নতুন অর্ডার!":"("+$("pn").textContent+") এডমিন"},900)}
+function $(i){return document.getElementById(i)}
+function val(i){return $(i).value.trim()}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:30px;background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;max-width:90%;text-align:center";document.body.appendChild(d);setTimeout(function(){d.remove()},3500)}
+function fdate(s){try{return new Date(s).toLocaleString("bn-BD")}catch(e){return s}}
+var PM={bkash:"বিকাশ",nagad:"নগদ",balance:"ব্যালেন্স"};
+
+function show(ok){$("login").style.display=ok?"none":"block";$("dash").style.display=ok?"block":"none";$("lo").style.display=ok?"inline-block":"none"}
+
+async function check(){
+  var s=await sb.auth.getSession();var u=s.data.session&&s.data.session.user;
+  if(!u){show(false);return}
+  var r=await sb.from("profiles").select("is_admin").eq("id",u.id).single();
+  if(r.error||!r.data||!r.data.is_admin){await sb.auth.signOut();show(false);$("le").textContent="এই অ্যাকাউন্টের এডমিন অনুমতি নেই।";return}
+  show(true);await load();loadSite();loadPk();updateCtl();refreshPushBtn();syncAndroidSms();
+  wantWake=true;getWake();startRT();
+  clearInterval(timer);timer=setInterval(function(){load();syncAndroidSms()},12000)}
+
+
+async function login(){
+  if(busy)return;busy=true;$("lb").disabled=true;$("le").textContent="";
+  try{
+    initAudio();
+    var r=await sb.auth.signInWithPassword({email:val("e").toLowerCase(),password:$("p").value});
+    if(r.error){$("le").textContent="ইমেইল বা পাসওয়ার্ড ভুল";return}
+    $("p").value="";await check()
+  }finally{busy=false;$("lb").disabled=false}}
+async function out(){clearInterval(timer);stopRT();stopAlarm();clearInterval(blink);blink=null;wantWake=false;try{if(wake)await wake.release()}catch(e){}wake=null;await sb.auth.signOut();O=[];show(false)}
+
+async function load(){
+  if(loadingNow){again=true;return}
+  loadingNow=true;
+  try{
+    var r=await sb.from("orders").select("*, profiles(name,phone)").order("id",{ascending:false}).limit(500);
+    if(r.error){toast("লোড হয়নি: "+r.error.message);return}
+    O=r.data;
+    var pend=O.filter(function(o){return o.status=="Pending"});
+    var fresh=pend.filter(function(o){return !seen[o.id]});
+    O.forEach(function(o){seen[o.id]=1});
+    if(!first&&fresh.length)alertNew(fresh);
+    if(first&&pend.length)beep();
+    first=false;
+    if(!pend.length){clearInterval(blink);blink=null}
+    updatePending(pend.length);
+    $("upd").textContent="আপডেট: "+new Date().toLocaleTimeString("bn-BD");render()
+  }finally{loadingNow=false;if(again){again=false;load()}}}
+
+// ---- ব্যাকগ্রাউন্ড পুশ (অ্যাপ বন্ধ থাকলেও নতুন অর্ডারে নোটিফিকেশন ও শব্দ) ----
+var VAPID_PUBLIC="BOsOqgxDGKeeV9rUpndfcgx8qlsQY0tGPomfCI5x3C3eoSdzNKm9OZzDi8XeJ42skTvdKvhNYxML-qME1ll__z8";
+function b64u(s){var p="=".repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,"+").replace(/_/g,"/"),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+async function refreshPushBtn(){
+  try{
+    var ok="serviceWorker" in navigator&&"PushManager" in window;
+    if(!ok){$("pushb").textContent="📡 এই ব্রাউজারে সাপোর্ট নেই";return}
+    var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+    $("pushb").textContent=(sub&&Notification.permission==="granted")?"📡 ব্যাকগ্রাউন্ড অ্যালার্ট চালু ✔":"📡 ব্যাকগ্রাউন্ড অ্যালার্ট চালু করুন"
+  }catch(e){}}
+async function enablePush(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){say2("এই ব্রাউজারে পুশ নেই। iPhone হলে আগে Safari থেকে Add to Home Screen করে অ্যাপ খুলুন।");return}
+  var p=await Notification.requestPermission();
+  if(p!=="granted"){say2("❌ অনুমতি দেওয়া হয়নি (ফোনের সেটিংসে নোটিফিকেশন অনুমতি দিন)");return}
+  try{
+    var reg=await navigator.serviceWorker.ready;
+    // VAPID key was rotated for this release; recreate any older browser subscription.
+    var oldSub=await reg.pushManager.getSubscription();if(oldSub)await oldSub.unsubscribe();
+    var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});
+    var j=sub.toJSON(),s=await sb.auth.getSession(),uid=s.data.session&&s.data.session.user.id;
+    if(!uid){say2("পুশ চালু করতে আগে অ্যাডমিন হিসেবে লগইন করুন");return}
+    var r=await sb.from("push_subscriptions").upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,user_id:uid},{onConflict:"endpoint"});
+    if(r.error){say2("সেভ হয়নি: "+r.error.message+" (push-setup.sql চালিয়েছেন?)");return}
+    say2("✅ চালু হয়েছে — অ্যাপ বন্ধ থাকলেও নতুন অর্ডারে এই ফোনে নোটিফিকেশন আসবে");
+    refreshPushBtn()
+  }catch(e){say2("চালু হয়নি: "+e.message)}}
+
+// ---- সাইট চালু/বন্ধ ----
+var siteOpen=true,siteReady=false,verifyOn=false,friMode="auto",friS=10,friE=12;
+function offerNow(){var t=new Date(Date.now()+0);try{var p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Dhaka",weekday:"short",hour:"numeric",hourCycle:"h23"}).formatToParts(t),w="",h=0;p.forEach(function(x){if(x.type==="weekday")w=x.value;if(x.type==="hour")h=parseInt(x.value,10)});return w==="Fri"&&h>=friS&&h<friE}catch(e){var d=new Date(t.getTime()+6*3600000);return d.getUTCDay()==5&&d.getUTCHours()>=friS&&d.getUTCHours()<friE}}
+function paintFri(){
+  ["auto","on","off"].forEach(function(k){var b=$("fm_"+k);b.style.background=friMode===k?"var(--bl)":"";b.style.color=friMode===k?"#fff":""});
+  var t={auto:"📅 অটো — শুক্র "+friS+":00–"+friE+":00 (ঢাকা) · এখন "+(offerNow()?"অফার চলছে 🔥":"অফার লুকানো"),on:"🟢 সবসময় চালু",off:"⚪ বন্ধ"};
+  $("fst").textContent=siteReady?t[friMode]||t.auto:"⚠️ সেটআপ হয়নি";}
+async function setFri(mode){
+  if(busy)return;
+  if(!siteReady){openSetup();return}
+  var s=parseInt(val("fs"),10),e=parseInt(val("fe"),10);
+  if(isNaN(s)||isNaN(e)||s<0||e>24||s>=e){toast("সময় ঠিক নয় (শুরু ০–২৩, শেষ ১–২৪, শুরু < শেষ)");return}
+  busy=true;
+  try{
+    var r=await sb.from("site_settings").upsert([{key:"friday_offer",value:mode},{key:"friday_msg",value:val("frim")},{key:"friday_start",value:String(s)},{key:"friday_end",value:String(e)}],{onConflict:"key"});
+    if(r.error){toast("সেভ হয়নি: "+r.error.message);return}
+    friMode=mode;friS=s;friE=e;toast("সেভ হয়েছে ✔")
+  }finally{busy=false;paintFri()}}
+function paintVerify(){
+  $("vst").textContent=siteReady?(verifyOn?"🟢 চালু":"⚪ বন্ধ"):"⚠️ সেটআপ হয়নি";
+  var b=$("vbtn");b.disabled=false;b.textContent=verifyOn?"বন্ধ করুন":"চালু করুন"}
+async function toggleVerify(){
+  if(busy)return;
+  if(!siteReady){openSetup();return}
+  var on=!verifyOn;
+  if(on&&!confirm("চালু করলে শুধু আপনার বিকাশ/নগদে টাকা আসা TrxID দিয়েই অর্ডার হবে। Admin SMS অ্যাপ চালু ও লগইন না থাকলে নতুন SMS তালিকায় আসতে দেরি হবে। ম্যানুয়ালি তালিকায় যোগ করার ব্যবস্থাও থাকবে। চালু করবেন?"))return;
+  busy=true;$("vbtn").disabled=true;
+  try{
+    var r=await sb.from("site_settings").upsert([{key:"verify_payment",value:on?"true":"false"}],{onConflict:"key"});
+    if(r.error){toast("সেভ হয়নি: "+r.error.message);return}
+    verifyOn=on;toast(on?"✅ পেমেন্ট অটো-যাচাই চালু":"অটো-যাচাই বন্ধ")
+  }finally{busy=false;paintVerify()}}
+var smsSyncBusy=false;
+async function syncAndroidSms(){
+  if(smsSyncBusy||!window.AndroidSmsBridge||!sb)return;
+  smsSyncBusy=true;
+  try{
+    var rows=JSON.parse(window.AndroidSmsBridge.getPendingPayments()||"[]");
+    for(var i=0;i<rows.length;i++){
+      var x=rows[i]||{},t=String(x.trx_id||"").toUpperCase().replace(/\s+/g,"");
+      var a=Number(x.amount),m=x.method;
+      if(!t||!(a>0)||(m!=="bkash"&&m!=="nagad"))continue;
+      var r=await sb.from("received_payments").insert({trx_id:t,method:m,amount:a,source:"android_sms"});
+      if(!r.error){window.AndroidSmsBridge.ackPayment(t);toast("📩 SMS পেমেন্ট যোগ হয়েছে: "+t+" · "+a+" টাকা");}
+      else if(/duplicate|unique|already exists/i.test(r.error.message)){window.AndroidSmsBridge.ackPayment(t);}
+      else {console.warn("SMS payment sync failed",r.error.message);}
+    }
+  }catch(e){console.warn("Android SMS bridge unavailable",e)}
+  finally{smsSyncBusy=false}
+}
+
+async function addPay(){
+  var t=val("rpt").toUpperCase().replace(/\s+/g,""),a=parseFloat(val("rpa")),m=val("rpm");
+  if(!t||!(a>0)){toast("TrxID ও টাকার পরিমাণ দিন");return}
+  var r=await sb.from("received_payments").insert({trx_id:t,method:m,amount:a,source:"manual"});
+  if(r.error){toast(/duplicate|unique/i.test(r.error.message)?"এই TrxID আগেই তালিকায় আছে":"হয়নি: "+r.error.message);return}
+  $("rpt").value="";$("rpa").value="";toast("তালিকায় যোগ হয়েছে ✔")}
+function paintSite(){
+  $("sst").textContent=siteReady?(siteOpen?"🟢 চালু (২৪ ঘণ্টা)":"🔴 বন্ধ"):"⚠️ সেটআপ হয়নি";
+  var b=$("sbtn");b.disabled=false;b.textContent=siteOpen?"🔴 সাইট বন্ধ করুন":"🟢 সাইট চালু করুন"}
+async function loadSite(){
+  var r=await sb.from("site_settings").select("key,value");
+  if(r.error||!r.data){siteReady=false;paintSite();$("sst").textContent="⚠️ সেটআপ কোড চালাতে হবে (উপরের 🧰 কার্ড)";$("setupc").open=true;return}
+  var m={};r.data.forEach(function(x){m[x.key]=x.value});
+  siteReady=true;siteOpen=m.site_open!=="false";verifyOn=m.verify_payment==="true";paintVerify();friMode=m.friday_offer||"auto";friS=parseInt(m.friday_start,10);if(isNaN(friS))friS=10;friE=parseInt(m.friday_end,10);if(isNaN(friE))friE=12;if(document.activeElement!==$("frim"))$("frim").value=m.friday_msg||"";if(document.activeElement!==$("fs"))$("fs").value=friS;if(document.activeElement!==$("fe"))$("fe").value=friE;paintFri();
+  if(document.activeElement!==$("smsg"))$("smsg").value=m.closed_msg||"";
+  paintSite()}
+async function toggleSite(){
+  if(busy)return;
+  if(!siteReady){openSetup();return}
+  var open=!siteOpen;
+  if(!open&&!confirm("সাইট বন্ধ করবেন? কাস্টমার অর্ডার ও Add Money করতে পারবে না।"))return;
+  busy=true;$("sbtn").disabled=true;
+  try{
+    var r=await sb.from("site_settings").upsert([{key:"site_open",value:open?"true":"false"},{key:"closed_msg",value:open?"":val("smsg")}],{onConflict:"key"});
+    if(r.error){toast("সেভ হয়নি: "+r.error.message);return}
+    siteOpen=open;if(open)$("smsg").value="";paintSite();
+    toast(open?"✅ সাইট চালু হয়েছে":"🔴 সাইট বন্ধ করা হয়েছে")
+  }finally{busy=false;paintSite()}}
+
+// ---- প্যাকেজ ম্যানেজমেন্ট ----
+var PKS=[],pkCat="";
+async function loadPk(){
+  var r=await sb.from("packages").select("id,cat,cat_name,name,price").order("id");
+  if(r.error){toast("প্যাকেজ লোড হয়নি: "+r.error.message);return}
+  PKS=r.data||[];paintPk()}
+function paintPk(){
+  var m={},o=[];PKS.forEach(function(p){if(!m[p.cat]){m[p.cat]=p.cat_name;o.push(p.cat)}});
+  if(!m.fri){m.fri="শুক্রবার স্পেশাল অফার";o.push("fri")}
+  if(pkCat!=="__new"&&(!pkCat||!m[pkCat]))pkCat=o[0]||"__new";
+  $("pkc").innerHTML=o.map(function(c){return '<option value="'+esc(c)+'">'+esc(m[c])+' ('+esc(c)+')</option>'}).join("")+'<option value="__new">➕ নতুন ক্যাটাগরি</option>';
+  $("pkc").value=pkCat;
+  $("nc").style.display=pkCat==="__new"?"block":"none";
+  $("pkl").innerHTML=pkCat==="__new"?"":(PKS.filter(function(p){return p.cat===pkCat}).map(function(p){
+    var id=esc(p.id);
+    return '<div class="lo" style="gap:6px;flex-wrap:wrap"><input id="pn_'+id+'" value="'+esc(p.name)+'" style="flex:2 1 150px"><input id="pp_'+id+'" value="'+esc(p.price)+'" inputmode="decimal" style="flex:1 1 80px"><button class="btn o s" data-id="'+id+'" onclick="savePk(this.dataset.id)">💾 সেভ</button><button class="btn o s" data-id="'+id+'" onclick="delPk(this.dataset.id)">🗑️ মুছুন</button></div>'
+  }).join("")||"এই ক্যাটাগরিতে কোনো প্যাকেজ নেই")}
+async function savePk(id){
+  if(busy)return;
+  var nm=val("pn_"+id),pr=parseFloat(val("pp_"+id));
+  if(!nm||!(pr>0)){toast("নাম ও সঠিক দাম দিন");return}
+  busy=true;
+  try{
+    var r=await sb.from("packages").update({name:nm,price:pr}).eq("id",id).select();
+    if(r.error){toast("সেভ হয়নি: "+r.error.message);return}
+    if(!r.data||!r.data.length){toast("সেভ হয়নি — অনুমতি নেই (🧰 সেটআপ কোড ২ চালিয়েছেন?)");return}
+    toast("সেভ হয়েছে ✔");await loadPk()
+  }finally{busy=false}}
+async function delPk(id){
+  if(busy)return;
+  var nm=val("pn_"+id);
+  if(!confirm("\""+nm+"\" প্যাকেজটি মুছে ফেলবেন? কাস্টমার আর এটা কিনতে পারবে না।"))return;
+  busy=true;
+  try{
+    var r=await sb.from("packages").delete().eq("id",id).select();
+    if(r.error){toast("মোছা যায়নি: "+r.error.message);return}
+    if(!r.data||!r.data.length){toast("মোছা যায়নি — অনুমতি নেই (🧰 সেটআপ কোড ২ চালিয়েছেন?)");return}
+    toast("মুছে ফেলা হয়েছে ✔");await loadPk()
+  }finally{busy=false}}
+async function addPk(){
+  if(busy)return;
+  var cat,cn;
+  if(pkCat==="__new"){
+    cat=val("nck").toLowerCase().replace(/[^a-z0-9_]/g,"");cn=val("ncn");
+    if(!cat||!cn){toast("ক্যাটাগরির কোড (ইংরেজি) ও নাম দিন");return}
+  }else{
+    cat=pkCat;var f=PKS.filter(function(p){return p.cat===cat})[0];cn=f?f.cat_name:(cat==="fri"?"শুক্রবার স্পেশাল অফার":cat)}
+  var nm=val("pkn"),pr=parseFloat(val("pkp"));
+  if(!nm||!(pr>0)){toast("প্যাকেজের নাম ও দাম দিন");return}
+  busy=true;
+  try{
+    var r=await sb.from("packages").insert({cat:cat,cat_name:cn,name:nm,price:pr}).select();
+    if(r.error){toast("যোগ হয়নি: "+r.error.message);return}
+    $("pkn").value="";$("pkp").value="";
+    if(pkCat==="__new"){$("nck").value="";$("ncn").value="";pkCat=cat}
+    toast("প্যাকেজ যোগ হয়েছে ✔");await loadPk()
+  }finally{busy=false}}
+
+function copySql(k){
+  var t=SQLS[k];
+  var done=function(){toast("✅ কোড কপি হয়েছে — Supabase SQL Editor-এ পেস্ট করে Run চাপুন")};
+  var fb=function(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){toast("কপি হয়নি")}a.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else fb()}
+function openSetup(){var d=$("setupc");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"});toast("আগে নিচের সেটআপ কোড একবার চালান")}
+function setF(s){flt=s;render()}
+function render(){
+  var q=val("q").toLowerCase();
+  $("n1").textContent=O.length;
+  $("n2").textContent=O.filter(function(o){return o.status=="Pending"}).length;
+  $("n3").textContent=O.filter(function(o){return o.status=="Complete"}).length;
+  $("flt").innerHTML=["All","Pending","Complete","Cancelled"].map(function(s){return '<button class="btn o s" style="'+(s==flt?"background:var(--bl);color:#fff":"")+'" onclick="setF(\''+s+'\')">'+s+'</button>'}).join("");
+  $("list").innerHTML=O.filter(function(o){
+    var nm=(o.profiles&&o.profiles.name)||"";
+    return(flt=="All"||o.status==flt)&&(!q||(nm+" "+(o.player_uid||"")+" "+(o.phone||"")+" "+(o.trx_id||"")+" "+o.item).toLowerCase().indexOf(q)>-1)
+  }).map(function(o){
+    var nm=(o.profiles&&o.profiles.name)||"";
+    var ph=String(o.phone||(o.profiles&&o.profiles.phone)||"").replace(/\D/g,"");
+    var msgb='<button class="btn o s" onclick="msgTo('+o.id+')">💬</button>';
+    var uid=String(o.player_uid||"");
+    var uidb=/^\d{5,20}$/.test(uid)?'<button class="btn o s" onclick="copyUid(\''+uid+'\')">📋 UID কপি</button>':"";
+    var acts=o.status=="Pending"?
+      '<button class="btn o s" onclick="ss('+o.id+',\'Complete\')">💎 পাঠানো হয়েছে</button><button class="btn o s" onclick="ss('+o.id+',\'Cancelled\')">✖ বাতিল</button>':"";
+    var wa=ph?'<a class="btn o s" target="_blank" rel="noopener" href="https://wa.me/88'+ph+'?text='+encodeURIComponent("আপনার অর্ডার "+o.item+" আপডেট: "+o.status)+'">WA</a>':"";
+    return '<div class="lo"><span>'+esc(o.item)+' — <b>'+o.price+' TK</b><br><small>'+esc(nm)+(o.player_uid?' · UID '+esc(o.player_uid):'')+' · '+esc(o.phone||"-")+' · '+esc(PM[o.pay_method]||o.pay_method)+(o.trx_id?' · '+esc(o.trx_id):'')+'<br>'+esc(fdate(o.created_at))+'</small></span><span class="acts"><span class="st '+esc(o.status)+'">'+esc(o.status)+'</span>'+uidb+acts+wa+msgb+'</span></div>'
+  }).join("")||"কোনো অর্ডার নেই"}
+
+async function copyUid(uid){
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(uid)}
+    else{
+      var t=document.createElement("textarea");t.value=uid;t.style.position="fixed";t.style.opacity="0";
+      document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();
+    }
+    toast("UID কপি হয়েছে");
+  }catch(e){toast("UID কপি হয়নি—নিজে কপি করুন");}
+}
+async function ss(id,s){
+  if(busy)return;
+  var promptText=s=="Complete"
+    ?"আপনি কি পেমেন্ট নিজে যাচাই করেছেন এবং এই UID-তে সঠিক ডায়মন্ড সফলভাবে পাঠিয়েছেন? শুধু পাঠানো নিশ্চিত হলে Complete করুন।"
+    :"এই অর্ডারটি বাতিল করবেন? পেমেন্ট নিয়ে কোনো সমস্যা থাকলে আগে যাচাই করুন।";
+  if(!confirm(promptText))return;
+  busy=true;
+  try{
+    var r=await sb.rpc("set_order_status",{p_id:id,p_status:s});
+    if(r.error){toast(r.error.message)}
+    await load()
+  }finally{busy=false}}
+
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){})}
+if(/PASTE_/.test(SUPABASE_URL+SUPABASE_KEY)){$("cfg").style.display="block";show(false)}
+else{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);check()}
+</script>
+</body>
+</html>
